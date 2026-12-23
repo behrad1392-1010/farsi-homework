@@ -161,18 +161,27 @@ export default function Track() {
       )}
 
       {!busy && subs !== null && subs.length === 0 && (
-        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center sm:p-10">
           <p className="text-4xl">📭</p>
-          <p className="mt-3 text-[15px] font-bold text-slate-600">هنوز ارسالی ندارید</p>
-          <p className="mt-1 text-[13px] leading-6 text-slate-400">
-            تکلیفی را از صفحه اصلی انتخاب کنید و عکس برگه خود را بفرستید؛
-            <br />
-            بعد از آن همین‌جا می‌توانید وضعیتش را ببینید.
-            <br />
-            <Link to="/" className="font-semibold text-indigo-600 hover:underline">
-              رفتن به صفحه تکالیف
-            </Link>
+          <p className="mt-3 text-[15px] font-bold text-slate-600">
+            ارسالی از این دستگاه ثبت نشده
           </p>
+          <div className="mx-auto mt-2 max-w-md space-y-1.5 text-[13px] leading-6 text-slate-400">
+            <p>
+              اگر تکلیفی فرستاده‌اید ولی اینجا خالی است، دو حالت دارد: یا هنوز چیزی
+              نفرستاده‌اید، یا ارسالتان را با دستگاه یا مرورگر دیگری انجام داده‌اید.
+            </p>
+            <p>
+              در هر دو حالت نگران نباشید — <b className="text-slate-500">استاد همه ارسال‌ها را
+              در پنل مدیر می‌بیند</b> و این صفحه فقط برای راحتی خودتان است.
+            </p>
+          </div>
+          <Link
+            to="/"
+            className="mt-4 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 text-[13.5px] font-bold text-white transition hover:bg-indigo-700"
+          >
+            رفتن به صفحه تکالیف
+          </Link>
         </div>
       )}
     </div>

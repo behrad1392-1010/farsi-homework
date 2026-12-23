@@ -48,12 +48,22 @@ export default function MediaGallery({ media }: Props) {
   return (
     <div className="space-y-4">
       {images.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div
+          className={`grid gap-3 ${
+            images.length === 1
+              ? 'grid-cols-1'
+              : images.length === 2
+                ? 'grid-cols-1 sm:grid-cols-2'
+                : 'grid-cols-2 sm:grid-cols-3'
+          }`}
+        >
           {images.map((m, i) => (
             <button
               key={m.id}
               onClick={() => setLightbox(i)}
-              className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-slate-200 bg-slate-100 transition hover:ring-2 hover:ring-indigo-400"
+              className={`group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 transition hover:ring-2 hover:ring-indigo-400 ${
+                images.length === 1 ? 'mx-auto w-full max-w-md' : 'aspect-[4/5]'
+              }`}
               aria-label={`نمایش تصویر ${i + 1}`}
             >
               <img
@@ -61,9 +71,13 @@ export default function MediaGallery({ media }: Props) {
                 alt={`تصویر تکلیف ${i + 1}`}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover transition group-hover:scale-[1.03]"
+                className={
+                  images.length === 1
+                    ? 'max-h-[70vh] w-full object-contain transition group-hover:scale-[1.02]'
+                    : 'h-full w-full object-contain transition group-hover:scale-[1.03]'
+                }
               />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-2 pb-1.5 pt-6 text-left text-[11px] font-medium text-white">
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-2 pb-1.5 pt-6 text-center text-[11px] font-medium text-white">
                 برای بزرگ‌نمایی بزنید
               </span>
             </button>

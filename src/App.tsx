@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import AssignmentPage from './pages/AssignmentPage'
@@ -17,7 +17,7 @@ function Loading() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <ToastHost />
       <Routes>
         <Route element={<Layout />}>
@@ -39,14 +39,14 @@ export default function App() {
               <div className="py-24 text-center">
                 <p className="text-6xl">🔍</p>
                 <h1 className="mt-4 text-xl font-bold">صفحه پیدا نشد</h1>
-                <a href="/" className="mt-3 inline-block text-indigo-600 hover:underline">
+                <Link to="/" className="mt-3 inline-block text-indigo-600 hover:underline">
                   بازگشت به صفحه اصلی
-                </a>
+                </Link>
               </div>
             </Layout>
           }
         />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   )
 }

@@ -41,6 +41,11 @@ drop policy if exists "public all submissions" on submissions;
 create policy "public all submissions" on submissions
   for all using (true) with check (true);
 
+-- دسترسی مستقیم به نقش anon (کلید publishable سایت)
+grant select, insert, update, delete on assignments to anon;
+grant select, insert, update, delete on submissions to anon;
+grant usage on schema public to anon;
+
 -- ── باکت‌های ذخیره‌سازی فایل ──
 insert into storage.buckets (id, name, public)
 values ('assignment-media', 'assignment-media', true),

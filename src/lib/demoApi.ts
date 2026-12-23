@@ -153,9 +153,11 @@ export const demoApi: HomeworkApi = {
     )
   },
 
-  async getSubmissionsByName(studentName) {
+  async getSubmissionsByIds(ids) {
+    if (ids.length === 0) return []
+    const set = new Set(ids)
     return load<Submission[]>(KEY_SUBMISSIONS, [])
-      .filter((s) => s.studentName === studentName)
+      .filter((s) => set.has(s.id))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   },
 

@@ -51,8 +51,8 @@ export interface HomeworkApi {
   uploadFile(file: File, bucket: string): Promise<MediaItem>
   deleteFile(bucket: string, path: string): Promise<void>
   getAllSubmissions(): Promise<Submission[]>
-  /** ارسال‌های یک دانش‌آموز با نام (برای پنل پیگیری) */
-  getSubmissionsByName(studentName: string): Promise<Submission[]>
+  /** دریافت ارسال‌های مشخص‌شده با شناسه — فقط برای دستگاهی که خودش فرستاده */
+  getSubmissionsByIds(ids: string[]): Promise<Submission[]>
   createSubmission(input: SubmissionInput): Promise<Submission>
   setSubmissionStatus(id: string, status: 'new' | 'checked'): Promise<void>
   deleteSubmission(id: string): Promise<void>

@@ -1,50 +1,48 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import type { Assignment, Submission } from '../lib/types'
 import { faNum, formatDateTime } from '../lib/format'
 import { showToast } from '../lib/toast'
+import { forgetSubmission, mySubmissionIds } from '../lib/mine'
 import { Spinner } from '../components/Spinner'
 
-const NAME_KEY = 'fh_my_name'
-
 /**
- * پنل پیگیری دانش‌آموز: با نام، ارسال‌های خود را می‌بیند،
- * وضعیت بررسی را چک می‌کند و در صورت نیاز برای ویرایش حذف می‌کند.
+ * پنل پیگیری دانش‌آموز — فقط ارسال‌های همین دستگاه.
+ *
+ * نیازی به نام یا جستجو نیست: شناسه ارسال‌ها هنگام فرستادن ذخیره شده،
+ * پس هیچ‌کس دیگری با دانستن نام کسی نمی‌تواند ارسال‌های او را ببیند یا حذف کند.
  */
 export default function Track() {
-  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) || '')
-  const [searched, setSearched] = useState('')
   const [subs, setSubs] = useState<Submission[] | null>(null)
   const [titles, setTitles] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(true)
+  const [deleting, setDeleting] = useState<string | null>(null)
 
-  async function search(e: React.FormEvent) {
-    e.preventDefault()
-    const n = name.trim()
-    if (!n) {
-      showToast('نام و نام خانوادگی خود را بنویسید', 'error')
-      return
-    }
+  const load = useCallback(async () => {
     setBusy(true)
-    setSubs(null)
     try {
+      const ids = mySubmissionIds()
       const [list, assignments] = await Promise.all([
-        api.getSubmissionsByName(n),
+        api.getSubmissionsByIds(ids),
         api.getAssignments(false),
       ])
-      localStorage.setItem(NAME_KEY, n)
       setTitles(Object.fromEntries(assignments.map((a: Assignment) => [a.id, a.title])))
+      // شناسه‌هایی که دیگر روی سرور نیستند (مثلاً توسط مدیر حذف شده) پاک می‌شوند
+      const alive = new Set(list.map((s) => s.id))
+      for (const id of ids) if (!alive.has(id)) forgetSubmission(id)
       setSubs(list)
-      setSearched(n)
-      if (list.length === 0) showToast('ارسالی با این نام پیدا نشد', 'info')
     } catch {
       showToast('خطا در دریافت اطلاعات', 'error')
       setSubs([])
     } finally {
       setBusy(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
 
   async function remove(s: Submission) {
     const title = titles[s.assignmentId] || 'این تکلیف'
@@ -54,55 +52,48 @@ export default function Track() {
       )
     )
       return
+    setDeleting(s.id)
     try {
       await Promise.allSettled(s.files.map((f) => api.deleteFile(f.bucket, f.path)))
       await api.deleteSubmission(s.id)
+      forgetSubmission(s.id)
       localStorage.removeItem(`fh_sent_${s.assignmentId}`)
       setSubs((prev) => (prev || []).filter((x) => x.id !== s.id))
       showToast('ارسال حذف شد — حالا می‌توانید دوباره بفرستید', 'success')
     } catch {
       showToast('حذف ناموفق بود، دوباره تلاش کنید', 'error')
+    } finally {
+      setDeleting(null)
     }
   }
 
-  // نام ذخیره‌شده در این مرورگر خودکار جستجو شود
-  useEffect(() => {
-    if (name.trim()) void search(new Event('submit') as unknown as React.FormEvent)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 pb-12">
-      <h1 className="text-xl font-extrabold text-slate-800">پیگیری ارسال‌های من 📨</h1>
+      <h1 className="text-xl font-extrabold text-slate-800">ارسال‌های من 📨</h1>
       <p className="mt-1 text-[13.5px] leading-6 text-slate-500">
-        نام خود را بنویسید تا ارسال‌هایتان را ببینید، وضعیت بررسی را چک کنید یا برای ویرایش،
-        ارسال قبلی را حذف کنید.
+        فقط ارسال‌هایی که با همین گوشی یا مرورگر فرستاده‌اید اینجا نمایش داده می‌شود.
+        نیازی به نام یا جستجو نیست و کس دیگری به آن‌ها دسترسی ندارد.
       </p>
 
-      <form onSubmit={search} className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="مثال: سارا محمدی"
-          maxLength={80}
-          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[14.5px] outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-        />
+      <div className="mt-4 flex items-center justify-between">
         <button
-          type="submit"
+          onClick={() => void load()}
           disabled={busy}
-          className="shrink-0 rounded-xl bg-indigo-600 px-6 py-3 text-[14.5px] font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+          className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
         >
-          {busy ? 'در حال جستجو…' : 'جستجو'}
+          ↻ به‌روزرسانی
         </button>
-      </form>
+        {subs !== null && subs.length > 0 && (
+          <span className="text-[12.5px] font-medium text-slate-400">
+            {faNum(subs.length)} ارسال
+          </span>
+        )}
+      </div>
 
-      {busy && <div className="mt-6"><Spinner label="در حال جستجو…" /></div>}
-
-      {!busy && subs !== null && subs.length > 0 && (
-        <p className="mt-5 text-[13px] font-medium text-slate-500">
-          {faNum(subs.length)} ارسال برای «{searched}» پیدا شد
-        </p>
+      {busy && subs === null && (
+        <div className="mt-6">
+          <Spinner label="در حال دریافت ارسال‌ها…" />
+        </div>
       )}
 
       {!busy && subs !== null && (
@@ -123,7 +114,7 @@ export default function Track() {
                   </p>
                 </div>
                 <span
-                  className={`shrink-0 rounded-lg px-2.5 py-1 text-[12px] font-bold ring-1 ${
+                  className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-[12px] font-bold ring-1 ${
                     s.status === 'checked'
                       ? 'bg-emerald-50 text-emerald-600 ring-emerald-200'
                       : 'bg-amber-50 text-amber-600 ring-amber-200'
@@ -149,12 +140,13 @@ export default function Track() {
                 </div>
               )}
 
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button
-                  onClick={() => remove(s)}
-                  className="rounded-xl bg-rose-50 px-4 py-2.5 text-[13px] font-bold text-rose-600 ring-1 ring-rose-100 transition hover:bg-rose-100"
+                  onClick={() => void remove(s)}
+                  disabled={deleting === s.id}
+                  className="rounded-xl bg-rose-50 px-4 py-2.5 text-[13px] font-bold text-rose-600 ring-1 ring-rose-100 transition hover:bg-rose-100 disabled:opacity-60"
                 >
-                  🗑 حذف برای ارسال مجدد
+                  {deleting === s.id ? 'در حال حذف…' : '🗑 حذف برای ارسال مجدد'}
                 </button>
                 <Link
                   to={`/assignment/${s.assignmentId}`}
@@ -170,16 +162,16 @@ export default function Track() {
 
       {!busy && subs !== null && subs.length === 0 && (
         <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <p className="text-4xl">🔍</p>
-          <p className="mt-3 text-[15px] font-bold text-slate-600">ارسالی پیدا نشد</p>
+          <p className="text-4xl">📭</p>
+          <p className="mt-3 text-[15px] font-bold text-slate-600">هنوز ارسالی ندارید</p>
           <p className="mt-1 text-[13px] leading-6 text-slate-400">
-            اگر با نام دیگری تکلیف فرستاده‌اید، همان نام را وارد کنید.
+            تکلیفی را از صفحه اصلی انتخاب کنید و عکس برگه خود را بفرستید؛
             <br />
-            برای ارسال تکلیف جدید به{' '}
+            بعد از آن همین‌جا می‌توانید وضعیتش را ببینید.
+            <br />
             <Link to="/" className="font-semibold text-indigo-600 hover:underline">
-              صفحه تکالیف
-            </Link>{' '}
-            بروید.
+              رفتن به صفحه تکالیف
+            </Link>
           </p>
         </div>
       )}

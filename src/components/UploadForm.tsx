@@ -3,6 +3,7 @@ import { api } from '../lib/api'
 import { BUCKET_SUBMISSIONS } from '../lib/types'
 import { compressImage, kindOf } from '../lib/compress'
 import { showToast } from '../lib/toast'
+import { rememberSubmission } from '../lib/mine'
 import { hasSubmitted } from '../pages/Home'
 
 interface Props {
@@ -72,13 +73,6 @@ export default function UploadForm({ assignmentId, onSubmitted }: Props) {
 
     setBusy(true)
     try {
-      // جلوگیری از ارسال دوم با همان نام (مثلاً از گوشی دیگر)
-      const existing = await api.getSubmissionsByName(trimmed)
-      if (existing.some((s) => s.assignmentId === assignmentId)) {
-        showToast('شما قبلاً برای این تکلیف ارسال کرده‌اید — از «ارسال‌های من» می‌توانید حذفش کنید', 'error')
-        return
-      }
-
       const uploaded = []
       for (let i = 0; i < files.length; i++) {
         setProgress(`در حال ارسال فایل ${i + 1} از ${files.length}…`)
@@ -88,7 +82,7 @@ export default function UploadForm({ assignmentId, onSubmitted }: Props) {
       }
 
       setProgress('در حال ثبت ارسال…')
-      await api.createSubmission({
+      const created = await api.createSubmission({
         assignmentId,
         studentName: trimmed,
         studentClass: studentClass.trim() || null,
@@ -99,6 +93,9 @@ export default function UploadForm({ assignmentId, onSubmitted }: Props) {
         `fh_sent_${assignmentId}`,
         JSON.stringify({ name: trimmed, at: Date.now() }),
       )
+      // شناسه ارسال فقط در همین دستگاه می‌ماند تا صفحه «ارسال‌های من»
+      // بتواند همان ارسال‌ها را بدون جستجو نشان دهد
+      rememberSubmission(created.id)
       setDone(true)
       setFiles([])
       setName('')

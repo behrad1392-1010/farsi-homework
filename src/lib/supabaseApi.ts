@@ -127,11 +127,12 @@ export const supabaseApi: HomeworkApi = {
     return (data as SubmissionRow[]).map(toSubmission)
   },
 
-  async getSubmissionsByName(studentName) {
+  async getSubmissionsByIds(ids) {
+    if (ids.length === 0) return []
     const { data, error } = await supabase!
       .from('submissions')
       .select('*')
-      .eq('student_name', studentName)
+      .in('id', ids)
       .order('created_at', { ascending: false })
       .limit(500)
     if (error) err(error.message)

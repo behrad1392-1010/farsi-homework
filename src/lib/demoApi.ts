@@ -153,6 +153,12 @@ export const demoApi: HomeworkApi = {
     )
   },
 
+  async getSubmissionsByName(studentName) {
+    return load<Submission[]>(KEY_SUBMISSIONS, [])
+      .filter((s) => s.studentName === studentName)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  },
+
   async createSubmission(input: SubmissionInput) {
     const list = load<Submission[]>(KEY_SUBMISSIONS, [])
     const created: Submission = {

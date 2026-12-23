@@ -46,7 +46,7 @@ export default function AssignmentList({
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-[15px] font-bold text-slate-800">{a.title}</h3>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${
+                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${
                       a.published
                         ? 'bg-emerald-50 text-emerald-600 ring-emerald-200'
                         : 'bg-slate-100 text-slate-500 ring-slate-200'
@@ -75,7 +75,7 @@ export default function AssignmentList({
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex w-full flex-wrap gap-1.5 sm:w-auto sm:justify-end">
                 <button
                   onClick={() => onViewSubmissions(a.id)}
                   className="relative rounded-lg bg-indigo-50 px-3 py-1.5 text-[12.5px] font-bold text-indigo-700 transition hover:bg-indigo-100"

@@ -120,11 +120,41 @@ export default function AssignmentPage() {
 
       {/* ارسال تکلیف */}
       <section className="mt-6">
-        <UploadForm
-          key={assignment.id}
-          assignmentId={assignment.id}
-          onSubmitted={() => setSent(true)}
-        />
+        {sent ? (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center sm:p-6">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-2xl">
+              ✓
+            </div>
+            <h3 className="mt-3 text-[15px] font-bold text-emerald-800">
+              شما برای این تکلیف ارسال کرده‌اید
+            </h3>
+            <p className="mt-1 text-[13px] leading-6 text-emerald-700">
+              برای هر تکلیف فقط یک ارسال مجاز است.
+              <br />
+              اگر می‌خواهید فایل‌تان را عوض کنید، اول آن را حذف و بعد دوباره بفرستید.
+            </p>
+            <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
+              <Link
+                to="/track"
+                className="rounded-xl bg-white px-5 py-2.5 text-[13.5px] font-bold text-emerald-700 ring-1 ring-emerald-200 transition hover:bg-emerald-100"
+              >
+                📨 ارسال‌های من (مشاهده/حذف)
+              </Link>
+              <Link
+                to="/"
+                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-[13.5px] font-bold text-white transition hover:bg-emerald-700"
+              >
+                رفتن به تکالیف دیگر
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <UploadForm
+            key={assignment.id}
+            assignmentId={assignment.id}
+            onSubmitted={() => setSent(true)}
+          />
+        )}
       </section>
     </div>
   )

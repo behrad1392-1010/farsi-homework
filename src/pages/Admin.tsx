@@ -12,7 +12,8 @@ import SubmissionsView from '../components/admin/SubmissionsView'
 const SESSION_KEY = 'fh_admin_ok'
 
 export default function Admin() {
-  const [authed, setAuthed] = useState(() => sessionStorage.getItem(SESSION_KEY) === '1')
+  // ورود در حافظه دائم مرورگر می‌ماند تا هر بار رمز وارد نشود
+  const [authed, setAuthed] = useState(() => localStorage.getItem(SESSION_KEY) === '1')
   const [password, setPassword] = useState('')
   const [tab, setTab] = useState<'assignments' | 'submissions'>('assignments')
   const [assignments, setAssignments] = useState<Assignment[] | null>(null)
@@ -40,7 +41,7 @@ export default function Admin() {
   function login(e: React.FormEvent) {
     e.preventDefault()
     if (password === ADMIN_PASSWORD) {
-      sessionStorage.setItem(SESSION_KEY, '1')
+      localStorage.setItem(SESSION_KEY, '1')
       setAuthed(true)
       setPassword('')
       showToast('خوش آمدید', 'success')
@@ -50,7 +51,7 @@ export default function Admin() {
   }
 
   function logout() {
-    sessionStorage.removeItem(SESSION_KEY)
+    localStorage.removeItem(SESSION_KEY)
     setAuthed(false)
     setAssignments(null)
     setSubmissions(null)
@@ -157,14 +158,14 @@ export default function Admin() {
         ) : (
           <>
             {/* آمار سریع */}
-            <div className="grid grid-cols-3 gap-3">
-              <StatCard label="تکلیف‌ها" value={faNum(list.length)} color="indigo" />
-              <StatCard label="کل ارسال‌ها" value={faNum(subs.length)} color="emerald" />
-              <StatCard label="ارسال تازه" value={faNum(newCount)} color="rose" />
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              <StatCard label="تکالیف" value={faNum(list.length)} color="indigo" />
+              <StatCard label="ارسال‌ها" value={faNum(subs.length)} color="emerald" />
+              <StatCard label="تازه" value={faNum(newCount)} color="rose" />
             </div>
 
             {/* تب‌ها */}
-            <div className="mt-5 flex gap-2">
+            <div className="mt-5 flex flex-wrap gap-2">
               <TabBtn
                 active={tab === 'assignments'}
                 onClick={() => setTab('assignments')}

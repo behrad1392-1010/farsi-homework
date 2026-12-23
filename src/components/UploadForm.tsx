@@ -3,6 +3,7 @@ import { api } from '../lib/api'
 import { BUCKET_SUBMISSIONS } from '../lib/types'
 import { compressImage, kindOf } from '../lib/compress'
 import { showToast } from '../lib/toast'
+import { hasSubmitted } from '../pages/Home'
 
 interface Props {
   assignmentId: string
@@ -64,9 +65,20 @@ export default function UploadForm({ assignmentId, onSubmitted }: Props) {
       showToast('حداقل یک عکس یا فایل PDF انتخاب کنید', 'error')
       return
     }
+    if (hasSubmitted(assignmentId)) {
+      showToast('برای این تکلیف قبلاً ارسال کرده‌اید — برای ویرایش از «ارسال‌های من» حذف کنید', 'error')
+      return
+    }
 
     setBusy(true)
     try {
+      // جلوگیری از ارسال دوم با همان نام (مثلاً از گوشی دیگر)
+      const existing = await api.getSubmissionsByName(trimmed)
+      if (existing.some((s) => s.assignmentId === assignmentId)) {
+        showToast('شما قبلاً برای این تکلیف ارسال کرده‌اید — از «ارسال‌های من» می‌توانید حذفش کنید', 'error')
+        return
+      }
+
       const uploaded = []
       for (let i = 0; i < files.length; i++) {
         setProgress(`در حال ارسال فایل ${i + 1} از ${files.length}…`)

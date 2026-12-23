@@ -4,6 +4,7 @@ import { supabaseEnabled } from '../lib/supabase'
 
 const navItems = [
   { to: '/', label: 'تکالیف', icon: '📚', end: true },
+  { to: '/track', label: 'ارسال‌های من', icon: '📨', end: false },
   { to: '/admin', label: 'پنل مدیر', icon: '🛠️', end: false },
 ]
 

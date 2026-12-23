@@ -3,6 +3,7 @@ import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import AssignmentPage from './pages/AssignmentPage'
+import Track from './pages/Track'
 import { ToastHost } from './lib/toast'
 
 const Admin = lazy(() => import('./pages/Admin'))
@@ -23,6 +24,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/assignment/:id" element={<AssignmentPage />} />
+          <Route path="/track" element={<Track />} />
         </Route>
         <Route
           path="/admin"

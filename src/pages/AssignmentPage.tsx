@@ -73,7 +73,7 @@ export default function AssignmentPage() {
       </Link>
 
       {/* هدر تکلیف */}
-      <article className="mt-3 rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+      <article className="mt-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           {assignment.dueDate && (
             <span

@@ -157,7 +157,7 @@ export default function SubmissionsView({ assignments, submissions, focusId, onC
           ))}
         </select>
 
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {filterBtn('all', 'همه', all.length)}
           {filterBtn('new', 'تازه', news.length)}
           {filterBtn('checked', 'بررسی‌شده', checked.length)}

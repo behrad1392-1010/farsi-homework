@@ -236,9 +236,9 @@ function StatCard({ label, value, color }: { label: string; value: string; color
     rose: 'bg-rose-50 text-rose-600 ring-rose-100',
   }
   return (
-    <div className={`rounded-2xl px-4 py-3.5 text-center ring-1 ${colors[color]}`}>
-      <p className="text-xl font-extrabold">{value}</p>
-      <p className="mt-0.5 text-[11.5px] font-semibold opacity-80">{label}</p>
+    <div className={`rounded-2xl px-2.5 py-3 text-center ring-1 sm:px-4 sm:py-3.5 ${colors[color]}`}>
+      <p className="text-lg font-extrabold sm:text-xl">{value}</p>
+      <p className="mt-0.5 text-[11px] font-semibold opacity-80 sm:text-[11.5px]">{label}</p>
     </div>
   )
 }

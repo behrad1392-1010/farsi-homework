@@ -60,7 +60,7 @@ export default function Home() {
         {items === null ? (
           <SkeletonGrid />
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center sm:p-12">
             <p className="text-4xl">📚</p>
             <p className="mt-3 text-[15px] font-bold text-slate-600">
               فعلاً تکلیفی ثبت نشده است
